@@ -22,10 +22,6 @@ const NODES: Record<NodeId, { x: number; y: number; label: string; info: string 
   llm: { x: 1.0, y: 0.92, label: 'llm', info: 'OpenAI integration, streamed replies' },
 };
 
-const TOUR: NodeId[] = ['client', 'gateway', 'auth', 'api', 'redis', 'postgres', 'llm'];
-const TOUR_MS = 2600;
-const TOUR_RESUME_MS = 4000;
-
 const EDGES: [NodeId, NodeId][] = [
   ['client', 'gateway'],
   ['gateway', 'auth'],
@@ -58,9 +54,9 @@ const SCRIPT: Entry[] = [
 ];
 
 const MAX_LINES = 5;
-const SPAWN_MS = 1500;
-const HOP_MS = 230;
-const LLM_HOP_MS = 650;
+const SPAWN_MS = 3200;
+const HOP_MS = 480;
+const LLM_HOP_MS = 1100;
 
 type Line = Omit<Entry, 'route' | 'stream'> & { id: number; time: string };
 
@@ -197,10 +193,10 @@ export const SystemMap: React.FC = () => {
         if (p.entry.stream) {
           // Streamed LLM response: several small chunks instead of one packet
           for (let k = 0; k < 4; k++) {
-            packets.push({ path: back, start: now + k * 110, kind: 'res', size: 2, entry: p.entry, id: packetId++, final: k === 3, trail: [] });
+            packets.push({ path: back, start: now + k * 220, kind: 'res', size: 2, entry: p.entry, id: packetId++, final: k === 3, trail: [] });
           }
         } else {
-          packets.push({ path: back, start: now + 60, kind: failed ? 'err' : 'res', size: 2.6, entry: p.entry, id: packetId++, final: true, trail: [] });
+          packets.push({ path: back, start: now + 120, kind: failed ? 'err' : 'res', size: 2.6, entry: p.entry, id: packetId++, final: true, trail: [] });
         }
       } else {
         pulse.client = { t: now, err: p.kind === 'err' };
@@ -324,21 +320,12 @@ export const SystemMap: React.FC = () => {
       } else setHover(null);
     };
 
-    /* Auto-tour: while nobody is pointing at the map, step the tooltip through
-       the nodes so visitors discover there is something to inspect. */
     let userActive = false;
-    let lastUserAt = -Infinity;
-    let tourIdx = 0;
-    let lastTour = performance.now() - TOUR_MS + 1800;
 
     const loop = (now: number) => {
       if (now - lastSpawn > SPAWN_MS) {
         lastSpawn = now;
         spawn(now);
-      }
-      if (!userActive && now - lastUserAt > TOUR_RESUME_MS && now - lastTour > TOUR_MS) {
-        lastTour = now;
-        showNode(TOUR[tourIdx++ % TOUR.length]);
       }
       draw(now);
       raf = requestAnimationFrame(loop);
@@ -391,7 +378,6 @@ export const SystemMap: React.FC = () => {
         if (best !== hoverRef.current) showNode(best);
       } else if (userActive) {
         userActive = false;
-        lastUserAt = performance.now();
         showNode(null);
       }
       if (reduce) draw(performance.now());
@@ -400,7 +386,6 @@ export const SystemMap: React.FC = () => {
     const leave = () => {
       if (!userActive) return;
       userActive = false;
-      lastUserAt = performance.now();
       showNode(null);
       if (reduce) draw(performance.now());
     };
