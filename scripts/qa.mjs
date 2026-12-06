@@ -11,6 +11,14 @@ const OUT = 'qa-screenshots';
 await mkdir(OUT, { recursive: true });
 
 const browser = await chromium.launch({ channel: 'chromium' });
+
+/* Mark the first-visit intro as seen, so it does not cover every screenshot */
+const newContext = browser.newContext.bind(browser);
+browser.newContext = async (opts) => {
+  const ctx = await newContext(opts);
+  await ctx.addInitScript(() => localStorage.setItem('intro-seen', '1'));
+  return ctx;
+};
 const errors = [];
 
 const watch = (page, label) => {
