@@ -17,6 +17,7 @@ import {
 import { TerminalCta } from './ui/TerminalCta';
 import { motionTokens } from '../lib/motion-tokens';
 import { SystemMap } from './ui/SystemMap';
+import { useIntroDone } from '../lib/intro';
 
 /* Text block choreography: identity → name → role → claim → actions */
 const textContainer: Variants = {
@@ -70,6 +71,8 @@ const NAME = 'Umair Ahsan';
 export const Hero: React.FC = () => {
   const { scrollY } = useScroll();
   const reduce = useReducedMotion();
+  /* Held back while the first-visit intro covers the page */
+  const introDone = useIntroDone();
   const opacity = useTransform(scrollY, [0, 300], [1, 0]);
   const [fadedOut, setFadedOut] = useState(false);
 
@@ -101,7 +104,7 @@ export const Hero: React.FC = () => {
             style={{ opacity }}
             variants={textContainer}
             initial="hidden"
-            animate="visible"
+            animate={introDone ? 'visible' : 'hidden'}
             className="flex flex-col z-20"
             inert={fadedOut}
             aria-hidden={fadedOut}
@@ -115,7 +118,8 @@ export const Hero: React.FC = () => {
                 height={40}
                 className="w-10 h-10 rounded-full object-cover object-top ring-1 ring-[var(--color-border)]"
               />
-              <span className="relative flex h-2 w-2" aria-hidden="true">
+              {/* The intro's dot lands here */}
+              <span className="relative flex h-2 w-2" aria-hidden="true" data-intro-target>
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--color-success)] opacity-60"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--color-success)]"></span>
               </span>
