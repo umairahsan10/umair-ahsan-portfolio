@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import Lenis from "lenis";
 import { MotionConfig } from "framer-motion";
+import { Analytics } from "@vercel/analytics/react";
 import { Navbar } from "./components/Navbar";
 import { Hero } from "./components/Hero";
 import { About } from "./components/About";
@@ -84,6 +85,7 @@ function AppContent() {
           <Achievements />
         </main>
         <Footer />
+        <Analytics />
       </div>
     </IntroDoneContext.Provider>
   );
